@@ -1,0 +1,9 @@
+torch
+transformers
+peft
+accelerate
+bitsandbytes
+fastapi
+uvicorn
+pydantic
+python-dotenv

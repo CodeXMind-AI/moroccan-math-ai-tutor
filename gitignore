@@ -1,0 +1,19 @@
+# حماية الأوزان المدربة والأرشيف
+*lora*/
+moroccan_math_project_backup/
+*.safetensors
+*.bin
+*.gguf
+*.zip
+
+# حماية الداتا والمنهجية الخاصة
+*.jsonl
+*.txt
+still_bad_lines
+main.py
+
+# ملفات بايثون والبيئة الافتراضية
+__pycache__/
+.venv/
+venv/
+.env
