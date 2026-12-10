@@ -21,6 +21,17 @@ DEFAULT_SYSTEM_PROMPT = (
 
 app = FastAPI(title="Moroccan Math AI API", version="0.1.0")
 
+
+from fastapi.middleware.cors import CORSMiddleware
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 model = None
 tokenizer = None
 
@@ -98,3 +109,4 @@ def solve_math(req: MathRequest):
     generated_ids = outputs[0][inputs["input_ids"].shape[1]:]
     answer = tokenizer.decode(generated_ids, skip_special_tokens=True)
     return {"track": req.track, "answer": answer}
+
