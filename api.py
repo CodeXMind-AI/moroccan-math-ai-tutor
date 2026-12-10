@@ -1,16 +1,20 @@
 import os
 from typing import Literal
-from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
+
 from dotenv import load_dotenv
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from peft import PeftModel
+from pydantic import BaseModel
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
-from peft import PeftModel
 
 load_dotenv()
 
 BASE_MODEL_NAME = os.getenv("BASE_MODEL_NAME", "Qwen/Qwen2.5-7B-Instruct")
-LORA_PATH = os.getenv("LORA_PATH", "./moroccan_math_project_backup/qwen25_moroccan_math_final_lora")
+LORA_PATH = os.getenv(
+    "LORA_PATH", "./moroccan_math_project_backup/qwen25_moroccan_math_final_lora"
+)
 
 # برومبت نظام افتراضي في حال عدم استيراد المنهجية الخاصة مباشرة من main.py
 DEFAULT_SYSTEM_PROMPT = (
@@ -20,9 +24,6 @@ DEFAULT_SYSTEM_PROMPT = (
 )
 
 app = FastAPI(title="Moroccan Math AI API", version="0.1.0")
-
-
-from fastapi.middleware.cors import CORSMiddleware
 
 app.add_middleware(
     CORSMiddleware,
@@ -48,7 +49,7 @@ def load_model():
     global model, tokenizer
 
     if not os.path.exists(LORA_PATH):
-        print(f"⚠️ تحذير: مسار أوزان LoRA غير موجود حالياً في: {LORA_PATH}")
+        print(f"⚠️ تحذير: مسار أوزان LoRA غير موجود حالياً: {LORA_PATH}")
         return
 
     bnb_config = BitsAndBytesConfig(
@@ -73,7 +74,7 @@ def health_check():
     return {
         "status": "ok",
         "lora_path_exists": os.path.exists(LORA_PATH),
-        "model_loaded": model is not None,
+        "model_loaded": model is not None and tokenizer is not None,
     }
 
 
@@ -106,7 +107,6 @@ def solve_math(req: MathRequest):
             do_sample=req.temperature > 0,
         )
 
-    generated_ids = outputs[0][inputs["input_ids"].shape[1]:]
+    generated_ids = outputs[0][inputs["input_ids"].shape[1] :]
     answer = tokenizer.decode(generated_ids, skip_special_tokens=True)
     return {"track": req.track, "answer": answer}
-
