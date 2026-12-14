@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.gguf
+.cache/
+.venv/
+.env
+offload/

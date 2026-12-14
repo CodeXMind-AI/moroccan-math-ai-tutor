@@ -1,13 +1,19 @@
 import os
 from typing import Literal
 
+from accelerate import infer_auto_device_map
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from peft import PeftModel
 from pydantic import BaseModel
 import torch
-from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
+from transformers import (
+    AutoConfig,
+    AutoModelForCausalLM,
+    AutoTokenizer,
+    BitsAndBytesConfig,
+)
 
 load_dotenv()
 
@@ -15,6 +21,8 @@ BASE_MODEL_NAME = os.getenv("BASE_MODEL_NAME", "Qwen/Qwen2.5-7B-Instruct")
 LORA_PATH = os.getenv(
     "LORA_PATH", "./moroccan_math_project_backup/qwen25_moroccan_math_final_lora"
 )
+GPU_MAX_MEMORY = os.getenv("GPU_MAX_MEMORY", "3200MB")
+CPU_MAX_MEMORY = os.getenv("CPU_MAX_MEMORY", "12GB")
 
 # برومبت نظام افتراضي في حال عدم استيراد المنهجية الخاصة مباشرة من main.py
 DEFAULT_SYSTEM_PROMPT = (
@@ -44,6 +52,12 @@ class MathRequest(BaseModel):
     temperature: float = 0.2
 
 
+def build_max_memory() -> dict[int | str, str]:
+    if torch.cuda.is_available():
+        return {0: GPU_MAX_MEMORY, "cpu": CPU_MAX_MEMORY}
+    return {"cpu": CPU_MAX_MEMORY}
+
+
 @app.on_event("startup")
 def load_model():
     global model, tokenizer
@@ -56,15 +70,41 @@ def load_model():
         load_in_4bit=True,
         bnb_4bit_quant_type="nf4",
         bnb_4bit_compute_dtype=torch.float16,
+        bnb_4bit_use_double_quant=True,
+        llm_int8_enable_fp32_cpu_offload=True,
     )
 
+    max_memory = build_max_memory()
     tokenizer = AutoTokenizer.from_pretrained(BASE_MODEL_NAME)
+    model_config = AutoConfig.from_pretrained(BASE_MODEL_NAME)
+
+    with torch.device("meta"):
+        meta_model = AutoModelForCausalLM.from_config(
+            model_config,
+            dtype=torch.float16,
+        )
+
+    device_map = infer_auto_device_map(
+        meta_model,
+        max_memory=max_memory,
+        no_split_module_classes=["Qwen2DecoderLayer"],
+        dtype=torch.float16,
+    )
+    del meta_model
+
     base_model = AutoModelForCausalLM.from_pretrained(
         BASE_MODEL_NAME,
+        config=model_config,
         quantization_config=bnb_config,
-        device_map="auto",
+        device_map=device_map,
+        max_memory=max_memory,
     )
-    model = PeftModel.from_pretrained(base_model, LORA_PATH)
+    model = PeftModel.from_pretrained(
+        base_model,
+        LORA_PATH,
+        device_map=device_map,
+        max_memory=max_memory,
+    )
     model.eval()
     print("✅ تم تحميل النموذج وأوزان LoRA بنجاح.")
 
@@ -97,7 +137,8 @@ def solve_math(req: MathRequest):
         tokenize=False,
         add_generation_prompt=True,
     )
-    inputs = tokenizer([text], return_tensors="pt").to(model.device)
+    input_device = model.get_input_embeddings().weight.device
+    inputs = tokenizer([text], return_tensors="pt").to(input_device)
 
     with torch.no_grad():
         outputs = model.generate(
