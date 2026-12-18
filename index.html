@@ -20,18 +20,14 @@
     :root {
       --bg-main: #000000;
       --bg-drawer: #141416;
-      --bg-popover: #242528;
-      --bg-surface: #1e1f22;
-      --bg-surface-hover: #2f3136;
-      --bg-pill: rgba(255, 255, 255, 0.08);
-      --border-subtle: rgba(255, 255, 255, 0.12);
-      --text-primary: #ececec;
-      --text-secondary: #a1a1aa;
-      --accent-blue: #3b82f6;
-      --accent-blue-hover: #2563eb;
-      --danger-red: #f87171;
-      --radius-pill: 999px;
-      --radius-card: 16px;
+      --bg-elevated: #1c1c20;
+      --bg-hover: #26262c;
+      --border-subtle: rgba(255, 255, 255, 0.1);
+      --text-primary: #f4f4f6;
+      --text-secondary: #9c9ca6;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.16);
+      --danger: #ef4444;
     }
 
     * {
@@ -45,1386 +41,860 @@
       height: 100%;
       background: var(--bg-main);
       color: var(--text-primary);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       overflow: hidden;
     }
 
-    /* App Shell */
     .app {
       display: flex;
       flex-direction: column;
       height: 100dvh;
-      max-width: 540px;
-      margin: 0 auto;
       position: relative;
-      background: var(--bg-main);
     }
 
-    /* Top Bar */
     .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 12px 14px;
-      gap: 10px;
-      z-index: 10;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: rgba(0, 0, 0, 0.88);
+      backdrop-filter: blur(12px);
+      z-index: 20;
     }
 
-    .icon-btn {
-      width: 40px;
-      height: 40px;
-      border-radius: var(--radius-pill);
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-pill);
-      color: var(--text-primary);
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      font-size: 18px;
-      flex-shrink: 0;
-    }
-
-    .icon-btn:active {
-      transform: scale(0.96);
-      background: var(--bg-surface-hover);
-    }
-
-    .track-chip {
-      display: inline-flex;
+    .topbar-left,
+    .topbar-right {
+      display: flex;
       align-items: center;
       gap: 8px;
-      padding: 8px 14px;
-      border-radius: var(--radius-pill);
-      background: var(--bg-surface);
+    }
+
+    .topbar-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--text-primary);
+      border: 0;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+
+    .topbar-btn:hover {
+      background: var(--bg-hover);
+    }
+
+    .topbar-btn:active {
+      background: rgba(255, 255, 255, 0.12);
+      transform: scale(0.95);
+    }
+
+    .track-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
       border: 1px solid var(--border-subtle);
       color: var(--text-primary);
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-      white-space: nowrap;
     }
 
-    .track-chip span.muted {
-      color: var(--text-secondary);
-      font-weight: 500;
-    }
-
-    /* Main Scrollable Canvas */
-    .canvas {
+    .messages {
       flex: 1;
       overflow-y: auto;
-      padding: 12px 16px 24px;
+      padding: 18px 14px 28px;
       display: flex;
       flex-direction: column;
       gap: 14px;
     }
 
-    /* Messages & Step Cards */
-    .msg-user {
-      align-self: flex-end;
-      max-width: 85%;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      padding: 12px 14px;
-      border-radius: 18px 18px 4px 18px;
-      font-size: 14.5px;
+    .empty-state {
+      margin: auto;
+      max-width: 440px;
+      text-align: center;
+      padding: 24px 12px;
+    }
+
+    .empty-state h1 {
+      margin: 0 0 8px;
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .empty-state p {
+      margin: 0 0 18px;
+      color: var(--text-secondary);
+      font-size: 14px;
       line-height: 1.5;
     }
 
-    .msg-user img {
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .chip {
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+
+    .msg {
+      max-width: 86%;
+      padding: 12px 14px;
+      border-radius: 16px;
+      font-size: 14.5px;
+      line-height: 1.58;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: var(--accent);
+      color: #ffffff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg.assistant {
+      align-self: flex-start;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-bottom-left-radius: 4px;
+    }
+
+    .msg-meta {
+      font-size: 11px;
+      opacity: 0.75;
+      margin-bottom: 6px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .msg-attachment {
+      margin-bottom: 8px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .msg-attachment img {
       display: block;
       max-width: 100%;
-      border-radius: 10px;
-      margin-bottom: 8px;
+      max-height: 220px;
+      object-fit: cover;
     }
 
-    .solution-card {
-      background: var(--bg-drawer);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-card);
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+    .composer-wrap {
+      position: relative;
+      padding: 10px 12px 14px;
+      border-top: 1px solid var(--border-subtle);
+      background: var(--bg-main);
     }
 
-    .solution-meta {
-      font-size: 12px;
-      color: var(--text-secondary);
+    .composer-box {
       display: flex;
-      justify-content: space-between;
+      align-items: flex-end;
       gap: 8px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 22px;
+      padding: 8px 10px;
+    }
+
+    .plus-btn,
+    .send-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      border: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .plus-btn {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+      font-size: 20px;
+    }
+
+    .send-btn {
+      background: var(--text-primary);
+      color: var(--bg-main);
+      font-weight: 700;
+    }
+
+    textarea {
+      flex: 1;
+      background: transparent;
+      border: 0;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 15px;
+      line-height: 1.45;
+      max-height: 130px;
+      resize: none;
+      outline: none;
+      padding: 6px 2px;
+    }
+
+    .mode-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
     }
 
     .mode-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 2px 8px;
-      border-radius: var(--radius-pill);
-      background: rgba(59, 130, 246, 0.16);
-      color: #93c5fd;
-      font-weight: 600;
-    }
-
-    .step-box {
-      background: var(--bg-main);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 12px;
-      padding: 11px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .step-title {
-      font-size: 13px;
-      font-weight: 600;
-      color: #93c5fd;
-    }
-
-    .step-body {
-      font-size: 14px;
-      line-height: 1.6;
-      overflow-x: auto;
-    }
-
-    .explain-btn {
-      align-self: flex-start;
-      padding: 6px 12px;
-      border-radius: var(--radius-pill);
+      padding: 5px 11px;
+      border-radius: 999px;
       border: 1px solid var(--border-subtle);
-      background: var(--bg-surface);
-      color: var(--text-primary);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
       font-size: 12px;
+      font-weight: 600;
       cursor: pointer;
     }
 
-    .explain-note {
-      font-size: 13px;
-      color: #d4d4d8;
-      border-left: 2px solid var(--accent-blue);
-      padding-left: 10px;
-      line-height: 1.5;
+    .mode-pill.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #93c5fd;
     }
 
-    /* Composer */
-    .composer-wrap {
-      padding: 8px 14px 16px;
-      background: var(--bg-main);
-      position: relative;
-    }
-
-    .preview-strip {
-      display: none;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 8px;
-      font-size: 12px;
-      color: var(--text-secondary);
-    }
-
-    .preview-strip.active {
-      display: flex;
-    }
-
-    .preview-strip img {
-      width: 44px;
-      height: 44px;
-      object-fit: cover;
-      border-radius: 8px;
-      border: 1px solid var(--border-subtle);
-    }
-
-    .mode-banner {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      padding: 6px 12px;
-      margin-bottom: 8px;
-      border-radius: 12px;
-      background: rgba(59, 130, 246, 0.14);
-      border: 1px solid rgba(59, 130, 246, 0.35);
-      color: #bfdbfe;
-      font-size: 12px;
-    }
-
-    .mode-banner.active {
-      display: flex;
-    }
-
-    .composer {
-      display: flex;
-      align-items: center;
-      gap: 8px;
+    .popover {
+      position: absolute;
+      left: 14px;
+      bottom: 76px;
+      width: 220px;
       background: var(--bg-drawer);
       border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-pill);
-      padding: 6px 8px 6px 10px;
-    }
-
-    .composer input[type="text"] {
-      flex: 1;
-      min-width: 0;
-      border: none;
-      background: transparent;
-      color: var(--text-primary);
-      font-size: 15px;
-      outline: none;
-      padding: 6px 4px;
-    }
-
-    .btn-primary-pill {
-      height: 38px;
-      padding: 0 16px;
-      border-radius: var(--radius-pill);
-      border: none;
-      background: var(--accent-blue);
-      color: #fff;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      flex-shrink: 0;
-      transition: background 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .btn-primary-pill:active {
-      background: var(--accent-blue-hover);
-    }
-
-    .btn-primary-pill.hard-mode {
-      background: #1d4ed8;
-      box-shadow: 0 0 0 2px rgba(147, 197, 253, 0.35);
-    }
-
-    /* Plus Popover Menu (Camera / Photos / Think harder) */
-    .plus-popover {
-      position: fixed;
-      left: max(14px, calc(50% - 256px));
-      bottom: 78px;
-      width: min(268px, calc(100vw - 28px));
-      background: var(--bg-popover);
-      border: 1px solid var(--border-subtle);
-      border-radius: 24px;
-      padding: 10px;
+      border-radius: 16px;
+      padding: 6px;
       display: none;
       flex-direction: column;
-      gap: 4px;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.72);
-      z-index: 45;
+      gap: 2px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+      z-index: 40;
     }
 
-    .plus-popover.open {
+    .popover.open {
       display: flex;
     }
 
-    .popover-item {
+    .popover button {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 10px;
       width: 100%;
       padding: 10px 12px;
-      border: none;
-      border-radius: 16px;
+      border: 0;
+      border-radius: 11px;
       background: transparent;
       color: var(--text-primary);
-      font-size: 16px;
-      font-weight: 500;
+      font-size: 13.5px;
       text-align: left;
       cursor: pointer;
     }
 
-    .popover-item:hover, .popover-item.active {
-      background: var(--bg-surface-hover);
+    .popover button:hover {
+      background: var(--bg-hover);
     }
 
-    .popover-circle {
-      width: 42px;
-      height: 42px;
-      border-radius: var(--radius-pill);
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-      color: var(--text-primary);
-    }
-
-    .popover-item.active .popover-circle {
-      background: rgba(59, 130, 246, 0.22);
-      border-color: rgba(147, 197, 253, 0.5);
-      color: #93c5fd;
-    }
-
-    .popover-check {
-      margin-left: auto;
-      font-size: 13px;
-      color: #93c5fd;
-      font-weight: 600;
-    }
-
-    /* Drawer with direct Search + Actions + Chats list */
     .backdrop {
       position: fixed;
       inset: 0;
       background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(4px);
       display: none;
-      z-index: 30;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 60;
     }
 
     .backdrop.open {
-      display: block;
+      display: flex;
     }
 
     .drawer {
-      position: fixed;
-      top: 0;
-      left: 0;
-      bottom: 0;
-      width: min(86vw, 350px);
+      width: 100%;
+      max-width: 440px;
+      max-height: 82dvh;
       background: var(--bg-drawer);
-      border-right: 1px solid rgba(255, 255, 255, 0.08);
-      transform: translateX(-100%);
-      transition: transform 0.22s ease;
-      z-index: 40;
+      border: 1px solid var(--border-subtle);
+      border-radius: 22px;
       display: flex;
       flex-direction: column;
-      padding: 14px 14px 18px;
-      gap: 10px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
     }
 
-    .drawer.open {
-      transform: translateX(0);
-    }
-
-    .drawer-top {
+    .drawer-head {
       display: flex;
       align-items: center;
-      gap: 10px;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      font-weight: 700;
     }
 
-    .search-box {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: #232427;
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      border-radius: var(--radius-pill);
+    .drawer-search {
       padding: 10px 14px;
+      border-bottom: 1px solid var(--border-subtle);
     }
 
-    .search-box svg {
-      color: var(--text-secondary);
-      flex-shrink: 0;
-    }
-
-    .search-box input {
+    .drawer-search input {
       width: 100%;
-      border: none;
-      background: transparent;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
       color: var(--text-primary);
-      font-size: 15px;
+      font-size: 14px;
       outline: none;
     }
 
-    .search-box input::placeholder {
-      color: var(--text-secondary);
-    }
-
-    .drawer-nav {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      margin-top: 4px;
-    }
-
-    .drawer-item {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      padding: 11px 10px;
-      border-radius: 12px;
-      border: none;
-      background: transparent;
-      color: var(--text-primary);
-      font-size: 15px;
-      font-weight: 500;
-      cursor: pointer;
-      text-align: left;
-      width: 100%;
-    }
-
-    .drawer-item:hover {
-      background: rgba(255, 255, 255, 0.06);
-    }
-
-    .drawer-item .right-hint {
-      margin-left: auto;
-      font-size: 13px;
-      color: var(--text-secondary);
-      font-weight: 400;
-    }
-
-    .chats-section-label {
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text-secondary);
-      padding: 14px 10px 4px;
-    }
-
-    .chats-inline-list {
+    .session-list {
       flex: 1;
       overflow-y: auto;
+      padding: 8px;
       display: flex;
       flex-direction: column;
       gap: 4px;
-      padding-right: 2px;
     }
 
-    .chat-row-btn {
-      width: 100%;
-      border: none;
-      background: transparent;
-      color: var(--text-primary);
-      font-size: 15px;
-      font-weight: 400;
-      text-align: left;
-      padding: 13px 14px;
-      border-radius: var(--radius-pill);
-      cursor: pointer;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      transition: background 0.15s ease;
-      user-select: none;
-    }
-
-    .chat-row-btn:hover {
-      background: rgba(255, 255, 255, 0.06);
-    }
-
-    .chat-row-btn.active {
-      background: #2b2c30;
-      color: #ffffff;
-      font-weight: 500;
-    }
-
-    .chats-empty {
-      padding: 14px 12px;
-      font-size: 13.5px;
-      color: var(--text-secondary);
-    }
-
-    .drawer-footer {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 10px;
-      padding-top: 8px;
-    }
-
-    .account-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: 14px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      font-size: 13px;
-    }
-
-    .account-row {
-      display: flex;
-      justify-content: space-between;
-      color: var(--text-secondary);
-    }
-
-    .account-row strong {
-      color: var(--text-primary);
-    }
-
-    /* Chat Action Context Menu (Timestamp, Rename, Delete chat — no Pin) */
-    .chat-menu-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.55);
-      backdrop-filter: blur(5px);
-      display: none;
-      z-index: 70;
-    }
-
-    .chat-menu-backdrop.open {
-      display: block;
-    }
-
-    .chat-menu-wrap {
-      position: fixed;
-      left: 16px;
-      top: 120px;
-      width: min(296px, calc(100vw - 32px));
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      z-index: 75;
-    }
-
-    .chat-menu-preview {
-      background: #242528;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      color: var(--text-primary);
-      font-size: 16px;
-      font-weight: 500;
-      padding: 14px 18px;
-      border-radius: 999px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
-    }
-
-    .chat-menu-card {
-      background: #222326;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 22px;
-      overflow: hidden;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
-      display: flex;
-      flex-direction: column;
-    }
-
-    .chat-menu-date {
-      padding: 16px 20px 14px;
-      font-size: 15px;
-      color: #9ca3af;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-    }
-
-    .chat-menu-action {
+    .session-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      width: 100%;
-      padding: 17px 20px;
-      border: none;
-      background: transparent;
-      color: var(--text-primary);
-      font-size: 17px;
-      font-weight: 400;
-      cursor: pointer;
-      text-align: left;
-    }
-
-    .chat-menu-action:hover {
-      background: rgba(255, 255, 255, 0.06);
-    }
-
-    .chat-menu-action.danger {
-      color: var(--danger-red);
-      border-top: 1px solid rgba(255, 255, 255, 0.07);
-    }
-
-    /* Modals */
-    .modal {
-      position: fixed;
-      inset: 0;
-      display: none;
-      place-items: center;
-      background: rgba(0, 0, 0, 0.78);
-      backdrop-filter: blur(4px);
-      z-index: 85;
-      padding: 16px;
-    }
-
-    .modal.open {
-      display: grid;
-    }
-
-    .modal-card {
-      width: 100%;
-      max-width: 380px;
-      background: var(--bg-drawer);
-      border: 1px solid var(--border-subtle);
-      border-radius: 18px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .modal-input {
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 12px;
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-surface);
-      color: var(--text-primary);
-      font-size: 15px;
-      outline: none;
-    }
-
-    .modal-actions {
-      display: flex;
-      justify-content: flex-end;
       gap: 8px;
-    }
-
-    .track-option {
-      padding: 12px;
+      padding: 10px 12px;
       border-radius: 12px;
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-surface);
-      color: var(--text-primary);
-      text-align: left;
       cursor: pointer;
-      font-size: 14px;
     }
 
-    .track-option.selected {
-      border-color: var(--accent-blue);
-      background: rgba(59, 130, 246, 0.14);
+    .session-row:hover,
+    .session-row.active {
+      background: var(--bg-hover);
+    }
+
+    .session-title {
+      flex: 1;
+      font-size: 13.5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .session-menu-btn {
+      background: transparent;
+      border: 0;
+      color: var(--text-secondary);
+      font-size: 18px;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 8px;
+    }
+
+    .session-menu-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-primary);
+    }
+
+    .ctx-menu {
+      position: fixed;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 4px;
+      display: none;
+      flex-direction: column;
+      z-index: 90;
+      min-width: 145px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.7);
+    }
+
+    .ctx-menu.open {
+      display: flex;
+    }
+
+    .ctx-menu button {
+      background: transparent;
+      border: 0;
+      color: var(--text-primary);
+      padding: 9px 12px;
+      text-align: left;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .ctx-menu button:hover {
+      background: var(--bg-hover);
+    }
+
+    .ctx-menu button.danger {
+      color: var(--danger);
     }
   </style>
 </head>
 <body>
   <div class="app">
     <header class="topbar">
-      <button class="icon-btn" id="menuBtn" aria-label="Menu">=</button>
-      <button class="track-chip" id="trackBtn" title="Change curriculum track">
-        <span id="trackLabel">2ème Bac SM</span>
-        <span class="muted">· Track</span>
-      </button>
-      <button class="icon-btn" id="newChatBtn" aria-label="New session">↻</button>
+      <div class="topbar-left">
+        <button id="openDrawerBtn" class="topbar-btn" type="button" aria-label="Chat history">
+          <svg class="icon-drawer" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="9" x2="20" y2="9" />
+            <line x1="4" y1="15" x2="14" y2="15" />
+          </svg>
+        </button>
+        <button id="trackBtn" class="track-pill" type="button" title="Switch curriculum track">
+          <span id="trackLabel">2ème Bac SM</span>
+        </button>
+      </div>
+
+      <div class="topbar-right">
+        <button id="newChatBtn" class="topbar-btn" type="button" aria-label="New chat">
+          <svg class="icon-new-chat" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a9 9 0 0 0-7.75 13.55L3.5 20.5l4.15-.75A9 9 0 1 0 12 3Z" />
+            <line x1="12" y1="8.5" x2="12" y2="15.5" />
+            <line x1="8.5" y1="12" x2="15.5" y2="12" />
+          </svg>
+        </button>
+      </div>
     </header>
 
-    <main class="canvas" id="canvas"></main>
+    <main id="messages" class="messages"></main>
 
     <div class="composer-wrap">
-      <div class="mode-banner" id="modeBanner">
-        <span>Think harder mode enabled — deeper proof &amp; rubric check</span>
-        <button class="explain-btn" id="disableHardBtn" type="button">Off</button>
+      <div id="plusPopover" class="popover" role="menu">
+        <button type="button" data-action="camera">📷 Camera</button>
+        <button type="button" data-action="photos">🖼️ Photos</button>
+        <button type="button" data-action="think">🧠 Think harder</button>
       </div>
 
-      <div class="preview-strip" id="previewStrip">
-        <img id="previewImg" alt="Selected exercise" />
-        <span id="previewName">image.jpg</span>
-        <button class="explain-btn" id="clearImgBtn" type="button">Remove</button>
+      <div class="mode-row">
+        <button id="solvePlusBtn" class="mode-pill" type="button">Solve+</button>
+        <button id="thinkHarderBtn" class="mode-pill" type="button">Think harder</button>
       </div>
 
-      <form class="composer" id="composerForm">
-        <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden />
-        <input type="file" id="galleryInput" accept="image/*" hidden />
-        <button class="icon-btn" id="attachBtn" type="button" aria-label="More options" aria-expanded="false">+</button>
-        <input type="text" id="promptInput" placeholder="Ask an equation or Bac problem..." autocomplete="off" />
-        <button class="btn-primary-pill" id="sendBtn" type="submit">Solve</button>
-      </form>
+      <div class="composer-box">
+        <button id="plusBtn" class="plus-btn" type="button" aria-label="Attachments and modes">+</button>
+        <textarea id="promptInput" rows="1" placeholder="Ask a Bac math question..."></textarea>
+        <button id="sendBtn" class="send-btn" type="button" aria-label="Send">↑</button>
+      </div>
+
+      <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden />
+      <input id="photosInput" type="file" accept="image/*" hidden />
     </div>
   </div>
 
-  <!-- Plus Popover Menu -->
-  <div class="plus-popover" id="plusPopover" role="menu" aria-label="Attachment and reasoning options">
-    <button class="popover-item" id="cameraOptionBtn" type="button" role="menuitem">
-      <span class="popover-circle" aria-hidden="true">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
-          <circle cx="12" cy="13" r="4"></circle>
-        </svg>
-      </span>
-      <span>Camera</span>
-    </button>
-
-    <button class="popover-item" id="galleryOptionBtn" type="button" role="menuitem">
-      <span class="popover-circle" aria-hidden="true">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-          <circle cx="8.5" cy="8.5" r="1.5"></circle>
-          <polyline points="21 15 16 10 5 21"></polyline>
-        </svg>
-      </span>
-      <span>Photos</span>
-    </button>
-
-    <button class="popover-item" id="thinkHarderBtn" type="button" role="menuitemcheckbox" aria-checked="false">
-      <span class="popover-circle" aria-hidden="true">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 20a8 8 0 1 0-8-8"></path>
-          <path d="M12 12l4-4"></path>
-          <circle cx="12" cy="12" r="1.5" fill="currentColor"></circle>
-          <path d="M4 20l3-3"></path>
-        </svg>
-      </span>
-      <span>Think harder</span>
-      <span class="popover-check" id="thinkHarderCheck"></span>
-    </button>
-  </div>
-
-  <!-- Drawer Backdrop & Panel -->
-  <div class="backdrop" id="backdrop"></div>
-  <aside class="drawer" id="drawer" aria-label="Navigation Drawer">
-    <div class="drawer-top">
-      <div class="search-box">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="11" cy="11" r="8"></circle>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-        </svg>
-        <input type="text" id="chatSearchInput" placeholder="Search" autocomplete="off" />
+  <div id="drawerBackdrop" class="backdrop" aria-hidden="true">
+    <div class="drawer" role="dialog" aria-label="Chat history">
+      <div class="drawer-head">
+        <span>Chats</span>
+        <button id="closeDrawerBtn" class="session-menu-btn" type="button">✕</button>
       </div>
-      <button class="icon-btn" id="closeDrawerBtn" aria-label="Close">✕</button>
-    </div>
-
-    <div class="drawer-nav">
-      <button class="drawer-item" id="drawerNewChatBtn" type="button">
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 20h9"></path>
-          <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
-        </svg>
-        <span>New chat</span>
-      </button>
-
-      <button class="drawer-item" id="openTrackFromDrawer" type="button">
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="3" width="7" height="7" rx="1"></rect>
-          <rect x="14" y="3" width="7" height="7" rx="1"></rect>
-          <rect x="14" y="14" width="7" height="7" rx="1"></rect>
-          <rect x="3" y="14" width="7" height="7" rx="1"></rect>
-        </svg>
-        <span>Track</span>
-        <span class="right-hint" id="drawerTrackBadge">2ème Bac SM</span>
-      </button>
-    </div>
-
-    <div class="chats-section-label">Chats</div>
-    <div class="chats-inline-list" id="chatsList"></div>
-
-    <div class="drawer-footer">
-      <button class="icon-btn" id="openAccountBtn" type="button" aria-label="Account & settings" title="Account">
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="3"></circle>
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-        </svg>
-      </button>
-    </div>
-  </aside>
-
-  <!-- Chat Action Menu (Long-press or Right-click) -->
-  <div class="chat-menu-backdrop" id="chatMenuBackdrop">
-    <div class="chat-menu-wrap" id="chatMenuWrap">
-      <div class="chat-menu-preview" id="chatMenuTitle">Chat</div>
-      <div class="chat-menu-card">
-        <div class="chat-menu-date" id="chatMenuDate"></div>
-        <button class="chat-menu-action" id="renameChatBtn" type="button">
-          <span>Rename</span>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 20h9"></path>
-            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
-          </svg>
-        </button>
-        <button class="chat-menu-action danger" id="deleteChatBtn" type="button">
-          <span>Delete chat</span>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="3 6 5 6 21 6"></polyline>
-            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
-            <path d="M10 11v6"></path>
-            <path d="M14 11v6"></path>
-            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
-          </svg>
-        </button>
+      <div class="drawer-search">
+        <input id="searchInput" type="search" placeholder="Search chats..." />
       </div>
+      <div id="sessionList" class="session-list"></div>
     </div>
   </div>
 
-  <!-- Rename Chat Modal -->
-  <div class="modal" id="renameModal">
-    <form class="modal-card" id="renameForm">
-      <strong style="font-size:15px;">Rename chat</strong>
-      <input class="modal-input" id="renameInput" type="text" maxlength="120" required />
-      <div class="modal-actions">
-        <button class="explain-btn" id="cancelRenameBtn" type="button">Cancel</button>
-        <button class="btn-primary-pill" type="submit" style="height:34px; padding:0 14px; font-size:13px;">Save</button>
-      </div>
-    </form>
-  </div>
-
-  <!-- Account Modal -->
-  <div class="modal" id="accountModal">
-    <div class="modal-card">
-      <strong style="font-size:15px;">Account</strong>
-      <div class="account-card">
-        <div class="account-row"><span>Plan</span><strong>Starter ($0.50/mo)</strong></div>
-        <div class="account-row"><span>Monthly Quota</span><strong id="quotaText">100 left</strong></div>
-      </div>
-      <button class="explain-btn" id="closeAccountModal" style="align-self:flex-end;">Done</button>
-    </div>
-  </div>
-
-  <!-- Track Selection Modal -->
-  <div class="modal" id="trackModal">
-    <div class="modal-card">
-      <strong style="font-size:15px;">Select Curriculum Track</strong>
-      <button class="track-option selected" data-track="2ème Bac SM">2ème Bac Sciences Mathématiques</button>
-      <button class="track-option" data-track="1ère Bac SM">1ère Bac Sciences Mathématiques</button>
-      <button class="track-option" data-track="2ème Bac SP">2ème Bac Sciences Physiques</button>
-      <button class="explain-btn" id="closeTrackModal" style="align-self:flex-end;">Done</button>
-    </div>
+  <div id="ctxMenu" class="ctx-menu">
+    <button id="ctxRename" type="button">Rename</button>
+    <button id="ctxDelete" class="danger" type="button">Delete chat</button>
   </div>
 
   <script>
-    const API_BASE = ""; // Set to your FastAPI origin if hosted separately
+    const STORAGE_KEY = 'bacmath_ai_sessions_v1';
+    const TRACKS = ['1ère Bac SM', '2ème Bac SM', '2ème Bac PC'];
 
-    function loadHistory() {
-      const raw = JSON.parse(localStorage.getItem("bac_history") || "[]");
-      return raw.map((item, i) => {
-        if (item.id && Array.isArray(item.messages)) {
-          return {
-            ...item,
-            updatedAt: item.updatedAt || Date.now() - i * 60000
-          };
+    let state = loadState();
+    let ctxTargetId = null;
+    let pendingImageData = null;
+
+    const els = {
+      messages: document.getElementById('messages'),
+      promptInput: document.getElementById('promptInput'),
+      sendBtn: document.getElementById('sendBtn'),
+      plusBtn: document.getElementById('plusBtn'),
+      plusPopover: document.getElementById('plusPopover'),
+      cameraInput: document.getElementById('cameraInput'),
+      photosInput: document.getElementById('photosInput'),
+      solvePlusBtn: document.getElementById('solvePlusBtn'),
+      thinkHarderBtn: document.getElementById('thinkHarderBtn'),
+      openDrawerBtn: document.getElementById('openDrawerBtn'),
+      closeDrawerBtn: document.getElementById('closeDrawerBtn'),
+      drawerBackdrop: document.getElementById('drawerBackdrop'),
+      searchInput: document.getElementById('searchInput'),
+      sessionList: document.getElementById('sessionList'),
+      newChatBtn: document.getElementById('newChatBtn'),
+      trackBtn: document.getElementById('trackBtn'),
+      trackLabel: document.getElementById('trackLabel'),
+      ctxMenu: document.getElementById('ctxMenu'),
+      ctxRename: document.getElementById('ctxRename'),
+      ctxDelete: document.getElementById('ctxDelete')
+    };
+
+    function createSession(track = state.track) {
+      return {
+        id: 's_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        title: 'New Bac session',
+        track,
+        updatedAt: Date.now(),
+        messages: []
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.sessions) && parsed.sessions.length) {
+            return parsed;
+          }
         }
-        return {
-          id: `legacy_${Date.now()}_${i}`,
-          title: item.prompt || "Untitled chat",
-          track: item.track || "2ème Bac SM",
-          updatedAt: Date.now() - i * 60000,
-          messages: [{
-            prompt: item.prompt || "",
-            steps: item.steps || [],
-            thinkHarder: Boolean(item.thinkHarder),
-            image: item.image || null
-          }]
-        };
+      } catch (_) {}
+      const initial = createSession('2ème Bac SM');
+      return {
+        track: '2ème Bac SM',
+        solvePlus: false,
+        thinkHarder: false,
+        activeId: initial.id,
+        sessions: [initial]
+      };
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function getActiveSession() {
+      return state.sessions.find(s => s.id === state.activeId) || state.sessions[0];
+    }
+
+    function renderModes() {
+      els.trackLabel.textContent = state.track;
+      els.solvePlusBtn.classList.toggle('active', state.solvePlus);
+      els.thinkHarderBtn.classList.toggle('active', state.thinkHarder);
+    }
+
+    function renderMessages() {
+      const session = getActiveSession();
+      els.messages.innerHTML = '';
+
+      if (!session.messages.length) {
+        const empty = document.createElement('div');
+        empty.className = 'empty-state';
+        empty.innerHTML = `
+          <h1>BacMath AI</h1>
+          <p>Step-by-step Moroccan Baccalaureate tutor (${escapeHtml(state.track)}). Toggle <strong>Solve+</strong> for exam grading structure.</p>
+          <div class="chips">
+            <button class="chip" type="button" data-q="Compute $\\lim_{x\\to 0}\\frac{\\sin(3x)}{x}$">Limit with $\\sin(3x)$</button>
+            <button class="chip" type="button" data-q="Study variations of $f(x)=x e^{-x}$ on $\\mathbb{R}$">Variations of $x e^{-x}$</button>
+            <button class="chip" type="button" data-q="Evaluate $\\int_0^1 x e^{x^2}\\,dx$">Integral $\\int_0^1 x e^{x^2}dx$</button>
+          </div>
+        `;
+        empty.querySelectorAll('.chip').forEach(btn => {
+          btn.addEventListener('click', () => {
+            els.promptInput.value = btn.dataset.q;
+            sendMessage();
+          });
+        });
+        els.messages.appendChild(empty);
+        return;
+      }
+
+      for (const m of session.messages) {
+        const div = document.createElement('div');
+        div.className = `msg ${m.role}`;
+
+        if (m.meta) {
+          const meta = document.createElement('div');
+          meta.className = 'msg-meta';
+          meta.textContent = m.meta;
+          div.appendChild(meta);
+        }
+
+        if (m.image) {
+          const wrap = document.createElement('div');
+          wrap.className = 'msg-attachment';
+          const img = document.createElement('img');
+          img.src = m.image;
+          img.alt = 'Attached problem';
+          wrap.appendChild(img);
+          div.appendChild(wrap);
+        }
+
+        const body = document.createElement('div');
+        body.textContent = m.text;
+        div.appendChild(body);
+        els.messages.appendChild(div);
+      }
+
+      els.messages.scrollTop = els.messages.scrollHeight;
+      if (window.MathJax?.typesetPromise) {
+        window.MathJax.typesetPromise([els.messages]).catch(() => {});
+      }
+    }
+
+    function renderSessions() {
+      const q = els.searchInput.value.trim().toLowerCase();
+      const filtered = state.sessions
+        .filter(s => !q || s.title.toLowerCase().includes(q) || s.messages.some(m => m.text.toLowerCase().includes(q)))
+        .sort((a, b) => b.updatedAt - a.updatedAt);
+
+      els.sessionList.innerHTML = '';
+      for (const s of filtered) {
+        const row = document.createElement('div');
+        row.className = `session-row ${s.id === state.activeId ? 'active' : ''}`;
+
+        const title = document.createElement('div');
+        title.className = 'session-title';
+        title.textContent = s.title;
+        title.addEventListener('click', () => {
+          state.activeId = s.id;
+          saveState();
+          renderMessages();
+          renderSessions();
+          closeDrawer();
+        });
+
+        const menuBtn = document.createElement('button');
+        menuBtn.className = 'session-menu-btn';
+        menuBtn.type="button";
+        menuBtn.textContent = '⋯';
+        menuBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          ctxTargetId = s.id;
+          const rect = menuBtn.getBoundingClientRect();
+          els.ctxMenu.style.top = Math.min(rect.bottom + 4, window.innerHeight - 96) + 'px';
+          els.ctxMenu.style.left = Math.max(12, rect.left - 110) + 'px';
+          els.ctxMenu.classList.add('open');
+        });
+
+        row.appendChild(title);
+        row.appendChild(menuBtn);
+        els.sessionList.appendChild(row);
+      }
+    }
+
+    function buildLocalTutorReply(prompt, sessionTrack, solvePlus, thinkHarder, hasImage) {
+      const depth = thinkHarder ? 'Deep proof check + edge cases' : 'Standard step-by-step';
+      const header = solvePlus
+        ? `[Solve+ · ${sessionTrack} · ${depth}]`
+        : `[${sessionTrack} · ${depth}]`;
+
+      const imgNote = hasImage
+        ? 'Image attached (preview stored locally; connect your backend vision endpoint for OCR).\n\n'
+        : '';
+
+      return `${header}\n${imgNote}1. Domain & hypotheses: verify continuity/differentiability on the given interval.\n2. Method: apply the theorem corresponding to "${prompt.slice(0, 60)}" using exact notation.\n3. Conclusion: box your final result and verify units/signs with a quick test value.`;
+    }
+
+    function sendMessage() {
+      const text = els.promptInput.value.trim();
+      if (!text && !pendingImageData) return;
+
+      const session = getActiveSession();
+      const userText = text || 'Solve the attached exercise.';
+
+      if (session.messages.length === 0) {
+        session.title = userText.slice(0, 36);
+      }
+
+      session.messages.push({
+        role: 'user',
+        text: userText,
+        image: pendingImageData,
+        meta: state.solvePlus ? 'Solve+' : null
       });
-    }
 
-    const state = {
-      track: localStorage.getItem("bac_track") || "2ème Bac SM",
-      quotaLeft: Number(localStorage.getItem("bac_quota") || 100),
-      history: loadHistory(),
-      currentChatId: null,
-      menuChatId: null,
-      imageDataUrl: null,
-      thinkHarder: localStorage.getItem("bac_think_harder") === "true",
-      searchQuery: ""
-    };
+      const reply = buildLocalTutorReply(
+        userText,
+        session.track || state.track,
+        state.solvePlus,
+        state.thinkHarder,
+        Boolean(pendingImageData)
+      );
 
-    const el = {
-      canvas: document.getElementById("canvas"),
-      form: document.getElementById("composerForm"),
-      input: document.getElementById("promptInput"),
-      sendBtn: document.getElementById("sendBtn"),
-      attachBtn: document.getElementById("attachBtn"),
-      plusPopover: document.getElementById("plusPopover"),
-      cameraOptionBtn: document.getElementById("cameraOptionBtn"),
-      galleryOptionBtn: document.getElementById("galleryOptionBtn"),
-      thinkHarderBtn: document.getElementById("thinkHarderBtn"),
-      thinkHarderCheck: document.getElementById("thinkHarderCheck"),
-      modeBanner: document.getElementById("modeBanner"),
-      disableHardBtn: document.getElementById("disableHardBtn"),
-      cameraInput: document.getElementById("cameraInput"),
-      galleryInput: document.getElementById("galleryInput"),
-      previewStrip: document.getElementById("previewStrip"),
-      previewImg: document.getElementById("previewImg"),
-      previewName: document.getElementById("previewName"),
-      clearImgBtn: document.getElementById("clearImgBtn"),
-      drawer: document.getElementById("drawer"),
-      backdrop: document.getElementById("backdrop"),
-      menuBtn: document.getElementById("menuBtn"),
-      closeDrawerBtn: document.getElementById("closeDrawerBtn"),
-      drawerNewChatBtn: document.getElementById("drawerNewChatBtn"),
-      chatSearchInput: document.getElementById("chatSearchInput"),
-      chatsList: document.getElementById("chatsList"),
-      chatMenuBackdrop: document.getElementById("chatMenuBackdrop"),
-      chatMenuWrap: document.getElementById("chatMenuWrap"),
-      chatMenuTitle: document.getElementById("chatMenuTitle"),
-      chatMenuDate: document.getElementById("chatMenuDate"),
-      renameChatBtn: document.getElementById("renameChatBtn"),
-      deleteChatBtn: document.getElementById("deleteChatBtn"),
-      renameModal: document.getElementById("renameModal"),
-      renameForm: document.getElementById("renameForm"),
-      renameInput: document.getElementById("renameInput"),
-      cancelRenameBtn: document.getElementById("cancelRenameBtn"),
-      openAccountBtn: document.getElementById("openAccountBtn"),
-      accountModal: document.getElementById("accountModal"),
-      closeAccountModal: document.getElementById("closeAccountModal"),
-      quotaText: document.getElementById("quotaText"),
-      trackBtn: document.getElementById("trackBtn"),
-      trackLabel: document.getElementById("trackLabel"),
-      drawerTrackBadge: document.getElementById("drawerTrackBadge"),
-      trackModal: document.getElementById("trackModal"),
-      openTrackFromDrawer: document.getElementById("openTrackFromDrawer"),
-      closeTrackModal: document.getElementById("closeTrackModal"),
-      newChatBtn: document.getElementById("newChatBtn")
-    };
-
-    function formatChatDate(ts) {
-      const d = new Date(ts || Date.now());
-      const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-      const hh = String(d.getHours()).padStart(2, "0");
-      const mm = String(d.getMinutes()).padStart(2, "0");
-      return `${months[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}, ${hh}:${mm}`;
-    }
-
-    function saveHistory() {
-      localStorage.setItem("bac_history", JSON.stringify(state.history.slice(0, 30)));
-    }
-
-    function syncUI() {
-      el.trackLabel.textContent = state.track;
-      el.drawerTrackBadge.textContent = state.track;
-      el.quotaText.textContent = `${state.quotaLeft} left`;
-
-      el.thinkHarderBtn.classList.toggle("active", state.thinkHarder);
-      el.thinkHarderBtn.setAttribute("aria-checked", String(state.thinkHarder));
-      el.thinkHarderCheck.textContent = state.thinkHarder ? "ON" : "";
-      el.modeBanner.classList.toggle("active", state.thinkHarder);
-      el.sendBtn.classList.toggle("hard-mode", state.thinkHarder);
-      el.sendBtn.textContent = state.thinkHarder ? "Solve+" : "Solve";
-
-      document.querySelectorAll(".track-option").forEach(btn => {
-        btn.classList.toggle("selected", btn.dataset.track === state.track);
+      session.messages.push({
+        role: 'assistant',
+        text: reply
       });
 
-      const q = state.searchQuery.trim().toLowerCase();
-      const filtered = q
-        ? state.history.filter(item => item.title.toLowerCase().includes(q))
-        : state.history;
-
-      el.chatsList.innerHTML = filtered.length
-        ? filtered.map(item =>
-            `<button class="chat-row-btn${item.id === state.currentChatId ? " active" : ""}" type="button" data-id="${item.id}">${escapeHtml(item.title)}</button>`
-          ).join("")
-        : `<div class="chats-empty">${q ? "No matching chats" : "No saved chats yet"}</div>`;
-    }
-
-    function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
-    }
-
-    function togglePopover(forceOpen) {
-      const open = typeof forceOpen === "boolean" ? forceOpen : !el.plusPopover.classList.contains("open");
-      el.plusPopover.classList.toggle("open", open);
-      el.attachBtn.setAttribute("aria-expanded", String(open));
+      session.updatedAt = Date.now();
+      pendingImageData = null;
+      els.promptInput.value = '';
+      autoResizeTextarea();
+      saveState();
+      renderMessages();
+      renderSessions();
     }
 
     function openDrawer() {
-      togglePopover(false);
-      syncUI();
-      el.drawer.classList.add("open");
-      el.backdrop.classList.add("open");
+      renderSessions();
+      els.drawerBackdrop.classList.add('open');
+      els.drawerBackdrop.setAttribute('aria-hidden', 'false');
     }
 
     function closeDrawer() {
-      el.drawer.classList.remove("open");
-      el.backdrop.classList.remove("open");
+      els.drawerBackdrop.classList.remove('open');
+      els.drawerBackdrop.setAttribute('aria-hidden', 'true');
+      els.ctxMenu.classList.remove('open');
     }
 
-    function openChatMenu(sessionId, anchorRect) {
-      const session = state.history.find(h => h.id === sessionId);
-      if (!session) return;
-      state.menuChatId = session.id;
-      el.chatMenuTitle.textContent = session.title;
-      el.chatMenuDate.textContent = formatChatDate(session.updatedAt);
-
-      const menuHeight = 250;
-      const top = anchorRect
-        ? Math.min(Math.max(18, anchorRect.top - 8), window.innerHeight - menuHeight - 20)
-        : 120;
-      el.chatMenuWrap.style.top = `${top}px`;
-      el.chatMenuBackdrop.classList.add("open");
+    function autoResizeTextarea() {
+      els.promptInput.style.height = 'auto';
+      els.promptInput.style.height = Math.min(els.promptInput.scrollHeight, 130) + 'px';
     }
 
-    function closeChatMenu() {
-      el.chatMenuBackdrop.classList.remove("open");
-      state.menuChatId = null;
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
 
-    function startNewChat() {
-      togglePopover(false);
-      closeDrawer();
-      state.currentChatId = null;
-      el.canvas.innerHTML = "";
-      syncUI();
-    }
+    els.openDrawerBtn.addEventListener('click', openDrawer);
+    els.closeDrawerBtn.addEventListener('click', closeDrawer);
+    els.drawerBackdrop.addEventListener('click', (e) => {
+      if (e.target === els.drawerBackdrop) closeDrawer();
+    });
 
-    function openTrackModal() {
-      togglePopover(false);
-      el.trackModal.classList.add("open");
-    }
+    els.searchInput.addEventListener('input', renderSessions);
 
-    function closeTrackModal() {
-      el.trackModal.classList.remove("open");
-    }
+    els.newChatBtn.addEventListener('click', () => {
+      const s = createSession(state.track);
+      state.sessions.unshift(s);
+      state.activeId = s.id;
+      saveState();
+      renderMessages();
+      renderSessions();
+    });
 
-    function handleSelectedFile(file) {
+    els.trackBtn.addEventListener('click', () => {
+      const idx = TRACKS.indexOf(state.track);
+      state.track = TRACKS[(idx + 1) % TRACKS.length];
+      saveState();
+      renderModes();
+      renderMessages();
+    });
+
+    els.solvePlusBtn.addEventListener('click', () => {
+      state.solvePlus = !state.solvePlus;
+      saveState();
+      renderModes();
+    });
+
+    els.thinkHarderBtn.addEventListener('click', () => {
+      state.thinkHarder = !state.thinkHarder;
+      saveState();
+      renderModes();
+    });
+
+    els.plusBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      els.plusPopover.classList.toggle('open');
+    });
+
+    els.plusPopover.querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const action = btn.dataset.action;
+        els.plusPopover.classList.remove('open');
+        if (action === 'camera') els.cameraInput.click();
+        if (action === 'photos') els.photosInput.click();
+        if (action === 'think') {
+          state.thinkHarder = !state.thinkHarder;
+          saveState();
+          renderModes();
+        }
+      });
+    });
+
+    function handleImageFile(input) {
+      const file = input.files && input.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
-        state.imageDataUrl = String(reader.result);
-        el.previewImg.src = state.imageDataUrl;
-        el.previewName.textContent = file.name;
-        el.previewStrip.classList.add("active");
+        pendingImageData = reader.result;
+        els.promptInput.placeholder = `Attached: ${file.name} — add context...`;
       };
       reader.readAsDataURL(file);
     }
 
-    function renderSolutionCard(prompt, steps, thinkHarderUsed, image = null) {
-      const userBubble = document.createElement("div");
-      userBubble.className = "msg-user";
-      userBubble.innerHTML = `
-        ${image ? `<img src="${image}" alt="Exercise photo" />` : ""}
-        <div>${escapeHtml(prompt)}</div>
-      `;
-      el.canvas.appendChild(userBubble);
+    els.cameraInput.addEventListener('change', () => handleImageFile(els.cameraInput));
+    els.photosInput.addEventListener('change', () => handleImageFile(els.photosInput));
 
-      const card = document.createElement("div");
-      card.className = "solution-card";
-      card.innerHTML = `
-        <div class="solution-meta">
-          <span>${escapeHtml(state.track)}</span>
-          <span class="mode-pill">${thinkHarderUsed ? "Think Harder · Exam Proof" : "Exam Method"}</span>
-        </div>
-      `;
-
-      steps.forEach((step, index) => {
-        const box = document.createElement("div");
-        box.className = "step-box";
-        box.innerHTML = `
-          <div class="step-title">Step ${index + 1}: ${escapeHtml(step.title)}</div>
-          <div class="step-body">${step.math}</div>
-          <button class="explain-btn" type="button">Explain this step</button>
-        `;
-
-        const btn = box.querySelector(".explain-btn");
-        btn.addEventListener("click", async () => {
-          if (box.querySelector(".explain-note")) return;
-          btn.disabled = true;
-          btn.textContent = "Explaining...";
-
-          let explanation = step.explanation;
-          try {
-            const res = await fetch(`${API_BASE}/explain-step`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                track: state.track,
-                step_title: step.title,
-                content: step.math,
-                think_harder: thinkHarderUsed
-              })
-            });
-            if (res.ok) {
-              const data = await res.json();
-              if (data.explanation) explanation = data.explanation;
-            }
-          } catch (_) { /* Fallback to local pedagogical note */ }
-
-          const note = document.createElement("div");
-          note.className = "explain-note";
-          note.textContent = explanation;
-          box.appendChild(note);
-          btn.textContent = "Explained";
-        });
-
-        card.appendChild(box);
-      });
-
-      el.canvas.appendChild(card);
-      el.canvas.scrollTop = el.canvas.scrollHeight;
-      if (window.MathJax?.typesetPromise) {
-        MathJax.typesetPromise([userBubble, card]);
-      }
-    }
-
-    function openChatSession(sessionId) {
-      const session = state.history.find(h => h.id === sessionId);
-      if (!session) return;
-      state.currentChatId = session.id;
-      state.track = session.track;
-      el.canvas.innerHTML = "";
-      session.messages.forEach(msg => {
-        renderSolutionCard(msg.prompt, msg.steps, Boolean(msg.thinkHarder), msg.image || null);
-      });
-      closeDrawer();
-      syncUI();
-    }
-
-    async function solveProblem(prompt) {
-      const thinkHarderUsed = state.thinkHarder;
-      const attachedImage = state.imageDataUrl;
-      let steps = thinkHarderUsed
-        ? [
-            {
-              title: "Domain, Hypotheses & Indeterminate Form",
-              math: "State $D_f$, verify continuity/differentiability hypotheses, and check exact indeterminate form before factoring.",
-              explanation: "Think harder mode enforces full grading-bar justification so no points are lost on edge cases."
-            },
-            {
-              title: "Conjugate / Asymptotic Proof & Edge Check",
-              math: "$$\\text{Verify } \\lim_{x \\to a} [f(x)-(mx+p)] = 0 \\text{ and check sign/domain bounds.}$$",
-              explanation: "Includes secondary verification and alternative method check for harder Bac problems."
-            }
-          ]
-        : [
-            {
-              title: "Domain & Form Analysis",
-              math: "Identify indeterminate form before applying algebraic or asymptotic transformation.",
-              explanation: "In Moroccan Bac grading, stating the domain or indeterminate form explicitly earns points before computation."
-            },
-            {
-              title: "Transformation & Conclusion",
-              math: "$$\\text{Result} = f(x) \\implies \\text{Conclude clearly with units/conditions.}$$",
-              explanation: "Factoring the dominant term removes ambiguity and matches the official marking rubric."
-            }
-          ];
-
-      try {
-        const res = await fetch(`${API_BASE}/solve`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            track: state.track,
-            question: prompt,
-            image: attachedImage,
-            think_harder: thinkHarderUsed
-          })
-        });
-        if (res.ok) {
-          const data = await res.json();
-          if (Array.isArray(data.steps) && data.steps.length) steps = data.steps;
-        }
-      } catch (_) { /* Offline/preview fallback */ }
-
-      renderSolutionCard(prompt, steps, thinkHarderUsed, attachedImage);
-
-      if (state.quotaLeft > 0) {
-        state.quotaLeft -= 1;
-        localStorage.setItem("bac_quota", String(state.quotaLeft));
-      }
-
-      const newMessage = { prompt, steps, thinkHarder: thinkHarderUsed, image: attachedImage };
-      const now = Date.now();
-
-      let session = state.currentChatId
-        ? state.history.find(h => h.id === state.currentChatId)
-        : null;
-
-      if (session) {
-        session.messages.push(newMessage);
-        session.track = state.track;
-        session.updatedAt = now;
-        state.history = [session, ...state.history.filter(h => h.id !== session.id)];
-      } else {
-        session = {
-          id: `chat_${now}`,
-          title: prompt,
-          track: state.track,
-          updatedAt: now,
-          messages: [newMessage]
-        };
-        state.currentChatId = session.id;
-        state.history.unshift(session);
-      }
-
-      saveHistory();
-
-      state.imageDataUrl = null;
-      el.previewStrip.classList.remove("active");
-      el.cameraInput.value = "";
-      el.galleryInput.value = "";
-      syncUI();
-    }
-
-    // Events
-    el.attachBtn.addEventListener("click", e => {
-      e.stopPropagation();
-      togglePopover();
-    });
-
-    document.addEventListener("click", e => {
-      if (!el.plusPopover.contains(e.target) && e.target !== el.attachBtn) {
-        togglePopover(false);
+    els.sendBtn.addEventListener('click', sendMessage);
+    els.promptInput.addEventListener('input', autoResizeTextarea);
+    els.promptInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
       }
     });
 
-    el.cameraOptionBtn.addEventListener("click", () => {
-      togglePopover(false);
-      el.cameraInput.click();
-    });
-
-    el.galleryOptionBtn.addEventListener("click", () => {
-      togglePopover(false);
-      el.galleryInput.click();
-    });
-
-    el.thinkHarderBtn.addEventListener("click", () => {
-      state.thinkHarder = !state.thinkHarder;
-      localStorage.setItem("bac_think_harder", String(state.thinkHarder));
-      syncUI();
-      togglePopover(false);
-    });
-
-    el.disableHardBtn.addEventListener("click", () => {
-      state.thinkHarder = false;
-      localStorage.setItem("bac_think_harder", "false");
-      syncUI();
-    });
-
-    el.menuBtn.addEventListener("click", openDrawer);
-    el.closeDrawerBtn.addEventListener("click", closeDrawer);
-    el.backdrop.addEventListener("click", closeDrawer);
-
-    el.drawerNewChatBtn.addEventListener("click", startNewChat);
-    el.newChatBtn.addEventListener("click", startNewChat);
-
-    el.chatSearchInput.addEventListener("input", () => {
-      state.searchQuery = el.chatSearchInput.value;
-      syncUI();
-    });
-
-    // Long-press (mobile) + Right-click (desktop) + Click to open chat
-    let pressTimer = null;
-    let longPressTriggered = false;
-
-    el.chatsList.addEventListener("pointerdown", e => {
-      const btn = e.target.closest(".chat-row-btn");
-      if (!btn || !btn.dataset.id || e.button === 2) return;
-      longPressTriggered = false;
-      const chatId = btn.dataset.id;
-      const rect = btn.getBoundingClientRect();
-      pressTimer = setTimeout(() => {
-        longPressTriggered = true;
-        openChatMenu(chatId, rect);
-      }, 480);
-    });
-
-    const cancelPress = () => {
-      if (pressTimer) {
-        clearTimeout(pressTimer);
-        pressTimer = null;
+    els.ctxRename.addEventListener('click', () => {
+      const target = state.sessions.find(s => s.id === ctxTargetId);
+      els.ctxMenu.classList.remove('open');
+      if (!target) return;
+      const next = prompt('Rename chat:', target.title);
+      if (next && next.trim()) {
+        target.title = next.trim();
+        saveState();
+        renderSessions();
       }
-    };
-
-    el.chatsList.addEventListener("pointerup", cancelPress);
-    el.chatsList.addEventListener("pointercancel", cancelPress);
-    el.chatsList.addEventListener("pointerleave", cancelPress);
-
-    el.chatsList.addEventListener("contextmenu", e => {
-      const btn = e.target.closest(".chat-row-btn");
-      if (!btn || !btn.dataset.id) return;
-      e.preventDefault();
-      cancelPress();
-      openChatMenu(btn.dataset.id, btn.getBoundingClientRect());
     });
 
-    el.chatsList.addEventListener("click", e => {
-      if (longPressTriggered) {
-        longPressTriggered = false;
-        return;
+    els.ctxDelete.addEventListener('click', () => {
+      els.ctxMenu.classList.remove('open');
+      if (!ctxTargetId) return;
+      state.sessions = state.sessions.filter(s => s.id !== ctxTargetId);
+      if (!state.sessions.length) {
+        const fresh = createSession(state.track);
+        state.sessions = [fresh];
+        state.activeId = fresh.id;
+      } else if (state.activeId === ctxTargetId) {
+        state.activeId = state.sessions[0].id;
       }
-      const btn = e.target.closest(".chat-row-btn");
-      if (!btn || !btn.dataset.id) return;
-      openChatSession(btn.dataset.id);
+      saveState();
+      renderMessages();
+      renderSessions();
     });
 
-    el.chatMenuBackdrop.addEventListener("click", e => {
-      if (e.target === el.chatMenuBackdrop) closeChatMenu();
-    });
-
-    el.renameChatBtn.addEventListener("click", () => {
-      const session = state.history.find(h => h.id === state.menuChatId);
-      closeChatMenu();
-      if (!session) return;
-      state.menuChatId = session.id;
-      el.renameInput.value = session.title;
-      el.renameModal.classList.add("open");
-      setTimeout(() => {
-        el.renameInput.focus();
-        el.renameInput.select();
-      }, 30);
-    });
-
-    el.cancelRenameBtn.addEventListener("click", () => {
-      el.renameModal.classList.remove("open");
-      state.menuChatId = null;
-    });
-
-    el.renameForm.addEventListener("submit", e => {
-      e.preventDefault();
-      const nextTitle = el.renameInput.value.trim();
-      const session = state.history.find(h => h.id === state.menuChatId);
-      if (session && nextTitle) {
-        session.title = nextTitle;
-        saveHistory();
-        syncUI();
+    document.addEventListener('click', (e) => {
+      if (!els.plusPopover.contains(e.target) && e.target !== els.plusBtn) {
+        els.plusPopover.classList.remove('open');
       }
-      el.renameModal.classList.remove("open");
-      state.menuChatId = null;
-    });
-
-    el.deleteChatBtn.addEventListener("click", () => {
-      const targetId = state.menuChatId;
-      closeChatMenu();
-      if (!targetId) return;
-      state.history = state.history.filter(h => h.id !== targetId);
-      saveHistory();
-      if (state.currentChatId === targetId) {
-        state.currentChatId = null;
-        el.canvas.innerHTML = "";
+      if (!els.ctxMenu.contains(e.target)) {
+        els.ctxMenu.classList.remove('open');
       }
-      syncUI();
     });
 
-    el.openAccountBtn.addEventListener("click", () => {
-      closeDrawer();
-      syncUI();
-      el.accountModal.classList.add("open");
-    });
-
-    el.closeAccountModal.addEventListener("click", () => {
-      el.accountModal.classList.remove("open");
-    });
-
-    el.trackBtn.addEventListener("click", openTrackModal);
-    el.openTrackFromDrawer.addEventListener("click", () => {
-      closeDrawer();
-      openTrackModal();
-    });
-    el.closeTrackModal.addEventListener("click", closeTrackModal);
-
-    document.querySelectorAll(".track-option").forEach(btn => {
-      btn.addEventListener("click", () => {
-        state.track = btn.dataset.track;
-        localStorage.setItem("bac_track", state.track);
-        closeTrackModal();
-        syncUI();
-      });
-    });
-
-    el.cameraInput.addEventListener("change", () => {
-      handleSelectedFile(el.cameraInput.files?.[0]);
-    });
-
-    el.galleryInput.addEventListener("change", () => {
-      handleSelectedFile(el.galleryInput.files?.[0]);
-    });
-
-    el.clearImgBtn.addEventListener("click", () => {
-      state.imageDataUrl = null;
-      el.cameraInput.value = "";
-      el.galleryInput.value = "";
-      el.previewStrip.classList.remove("active");
-    });
-
-    el.form.addEventListener("submit", e => {
-      e.preventDefault();
-      togglePopover(false);
-      const prompt = el.input.value.trim();
-      if (!prompt && !state.imageDataUrl) return;
-      el.input.value = "";
-      solveProblem(prompt || "Solve the attached exercise.");
-    });
-
-    syncUI();
+    renderModes();
+    renderMessages();
+    renderSessions();
   </script>
 </body>
 </html>
